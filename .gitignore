@@ -1,0 +1,17 @@
+models/
+dependencies/
+build/
+out/
+cmake-build-debug/
+
+
+
+.vs/
+*.user
+*.pdb
+*.ilk
+*.exe
+*.obj
+*.suo
+*.opensdf
+*.sdf
