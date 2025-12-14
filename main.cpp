@@ -192,13 +192,12 @@ int main()
             float z = ORBIT_RADIUS_OUTER * sin(angle);
             
             glm::mat4 model = glm::mat4(1.0f);
-            model = glm::translate(model, glm::vec3(x, 1.0f, z)); // Raised orbit to Y=10.0
+            model = glm::translate(model, glm::vec3(x, 2.0f, z)); 
             model = glm::rotate(model, angle, glm::vec3(0.0f, 1.0f, 0.0f));
             model = glm::rotate(model, glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)); 
-            model = glm::scale(model, glm::vec3(60.0f)); // Scaled up 3x from 20.0 (total huge)
+            model = glm::scale(model, glm::vec3(60.0f)); 
             
             shadowShader.setMat4("model", model);
-            // Disable culling for rocket shadows too
             glDisable(GL_CULL_FACE);
             rocketModel.Draw(shadowShader);
             glEnable(GL_CULL_FACE);
@@ -206,7 +205,7 @@ int main()
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-        // Main render pass
+        // render pass
         glViewport(0, 0, SCR_WIDTH, SCR_HEIGHT);
         glClearColor(0.05f, 0.05f, 0.1f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -214,7 +213,6 @@ int main()
         glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
         glm::mat4 view = camera.GetViewMatrix();
 
-        // Render Sun (center)
         sunShader.use();
         sunShader.setMat4("projection", projection);
         sunShader.setMat4("view", view);
@@ -223,39 +221,35 @@ int main()
         sunShader.setBool("hasTexture", sunModel.textures_loaded.size() > 0);
 
         glm::mat4 sunModelMatrix = glm::mat4(1.0f);
-        sunModelMatrix = glm::scale(sunModelMatrix, glm::vec3(3.0f)); // Adjust scale for sun
+        sunModelMatrix = glm::scale(sunModelMatrix, glm::vec3(3.0f));
         sunShader.setMat4("model", sunModelMatrix);
         sunModel.Draw(sunShader);
 
-        // Setup basic shader for orbiting objects
         basicShader.use();
         basicShader.setMat4("projection", projection);
         basicShader.setMat4("view", view);
         basicShader.setMat4("lightSpaceMatrix", lightSpaceMatrix);
         basicShader.setVec3("viewPos", camera.Position);
 
-        // Point light (sun)
+        //point light 
         basicShader.setVec3("pointLight.position", glm::vec3(0.0f, 0.0f, 0.0f));
-        basicShader.setVec3("pointLight.ambient", glm::vec3(0.35f)); // Reduced from 0.5
-        basicShader.setVec3("pointLight.diffuse", glm::vec3(1.2f));  // Reduced from 1.5
+        basicShader.setVec3("pointLight.ambient", glm::vec3(0.35f)); 
+        basicShader.setVec3("pointLight.diffuse", glm::vec3(1.2f));
         basicShader.setVec3("pointLight.specular", glm::vec3(1.0f));
-        // Adjusted attenuation for distance ~50
+        
         basicShader.setFloat("pointLight.constant", 1.0f);
-        basicShader.setFloat("pointLight.linear", 0.022f); // Reduced from 0.045
-        basicShader.setFloat("pointLight.quadratic", 0.0019f); // Reduced from 0.0075
+        basicShader.setFloat("pointLight.linear", 0.022f); 
+        basicShader.setFloat("pointLight.quadratic", 0.0019f); 
 
-        // Directional light
         basicShader.setVec3("dirLight.direction", lightDir);
-        basicShader.setVec3("dirLight.ambient", glm::vec3(0.2f)); // Reduced from 0.3
-        basicShader.setVec3("dirLight.diffuse", glm::vec3(0.6f)); // Reduced from 0.8
+        basicShader.setVec3("dirLight.ambient", glm::vec3(0.2f)); 
+        basicShader.setVec3("dirLight.diffuse", glm::vec3(0.6f)); 
         basicShader.setVec3("dirLight.specular", glm::vec3(0.5f));
 
-        // Bind shadow map
         glActiveTexture(GL_TEXTURE15);
         glBindTexture(GL_TEXTURE_2D, depthMap);
         basicShader.setInt("shadowMap", 15);
 
-        // Render orbiting objects (9 total: 3 poo, 3 f16, 3 money, alternating)
         glStencilFunc(GL_ALWAYS, 1, 0xFF);
         glStencilMask(0xFF);
 
@@ -270,7 +264,6 @@ int main()
             
             int objectType = i % 3;
             
-            // Enable stencil for selected object
             if (showStencil && i == selectedObject) {
                 glStencilFunc(GL_ALWAYS, 1, 0xFF);
                 glStencilMask(0xFF);
@@ -279,23 +272,23 @@ int main()
             }
 
             if (objectType == 0) {
-                // Poo
+                //Poo
                 model = glm::rotate(model, glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
                 model = glm::scale(model, glm::vec3(0.9f));
                 basicShader.setMat4("model", model);
                 basicShader.setBool("hasTexture", pooModel.textures_loaded.size() > 0);
-                basicShader.setVec3("objectColor", glm::vec3(0.3f, 0.2f, 0.1f)); // Dimmed by 50% (from 0.6, 0.4, 0.2)
+                basicShader.setVec3("objectColor", glm::vec3(0.3f, 0.2f, 0.1f)); 
                 pooModel.Draw(basicShader);
             } else if (objectType == 1) {
-                // F16
+                //girl
                 model = glm::rotate(model, glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
                 model = glm::scale(model, glm::vec3(3.0f));
                 basicShader.setMat4("model", model);
                 basicShader.setBool("hasTexture", f16Model.textures_loaded.size() > 0);
-                basicShader.setVec3("objectColor", glm::vec3(0.5f, 0.5f, 0.6f));
+                basicShader.setVec3("objectColor", glm::vec3(0.4f, 0.4f, 0.4f));
                 f16Model.Draw(basicShader);
             } else {
-                // Money
+                //money
                 model = glm::scale(model, glm::vec3(0.5f));
                 basicShader.setMat4("model", model);
                 basicShader.setBool("hasTexture", moneyModel.textures_loaded.size() > 0);
@@ -303,7 +296,7 @@ int main()
                 moneyModel.Draw(basicShader);
             }
 
-            // Draw stencil outline for selected object
+            //stencil
             if (showStencil && i == selectedObject) {
                 glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
                 glStencilMask(0x00);
@@ -342,17 +335,16 @@ int main()
             }
         }
 
-        // Render rockets (outer orbit)
         for (int i = 0; i < NUM_ROCKETS; i++) {
             float angle = currentFrame * (ORBIT_SPEED * 0.7f) + (i * 2.0f * glm::pi<float>() / NUM_ROCKETS);
             float x = ORBIT_RADIUS_OUTER * cos(angle);
             float z = ORBIT_RADIUS_OUTER * sin(angle);
             
             glm::mat4 model = glm::mat4(1.0f);
-            model = glm::translate(model, glm::vec3(x, 1.0f, z)); // Raised orbit to Y=1.0
+            model = glm::translate(model, glm::vec3(x, 1.0f, z)); // Y=1.0
             model = glm::rotate(model, angle, glm::vec3(0.0f, 1.0f, 0.0f));
             model = glm::rotate(model, glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)); 
-            model = glm::scale(model, glm::vec3(60.0f)); // Scaled up 3x from 20.0
+            model = glm::scale(model, glm::vec3(60.0f)); //  20.0
 
             int objectIndex = OBJECTS_PER_TYPE * 3 + i;
 
@@ -367,7 +359,7 @@ int main()
             basicShader.setBool("hasTexture", rocketModel.textures_loaded.size() > 0);
             basicShader.setVec3("objectColor", glm::vec3(0.8f, 0.2f, 0.2f)); 
             
-            glDisable(GL_CULL_FACE); // Disable culling ensures it is visible from all angles
+            glDisable(GL_CULL_FACE); 
             rocketModel.Draw(basicShader);
             glEnable(GL_CULL_FACE);
 
@@ -396,22 +388,21 @@ int main()
             }
         }
 
-        // Draw geometry shader normals visualization
         if (showNormals) {
             geometryShader.use();
             geometryShader.setMat4("projection", projection);
             geometryShader.setMat4("view", view);
             geometryShader.setVec3("normalColor", glm::vec3(1.0f, 1.0f, 0.0f));
             
-            // Draw normals for sun
+            //normals for Trump
             geometryShader.setMat4("model", sunModelMatrix);
             sunModel.Draw(geometryShader);
         }
 
-        // Draw skybox last
+        //skybox
         glDepthFunc(GL_LEQUAL);
         skyboxShader.use();
-        view = glm::mat4(glm::mat3(camera.GetViewMatrix())); // Remove translation
+        view = glm::mat4(glm::mat3(camera.GetViewMatrix())); 
         skyboxShader.setMat4("view", view);
         skyboxShader.setMat4("projection", projection);
 
@@ -451,7 +442,7 @@ void processInput(GLFWwindow* window)
     if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
         camera.ProcessKeyboard(DOWN, deltaTime);
 
-    // Toggle features
+    //toggle features
     static bool nPressed = false;
     if (glfwGetKey(window, GLFW_KEY_N) == GLFW_PRESS && !nPressed) {
         showNormals = !showNormals;
@@ -468,10 +459,9 @@ void processInput(GLFWwindow* window)
     if (glfwGetKey(window, GLFW_KEY_O) == GLFW_RELEASE)
         oPressed = false;
 
-    // Select object for stencil outline
+    //select object for stencil outline
     static bool tabPressed = false;
     if (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS && !tabPressed) {
-        // Total objects = 9 (inner) + 3 (outer) = 12
         selectedObject = (selectedObject + 1) % (OBJECTS_PER_TYPE * 3 + NUM_ROCKETS);
         tabPressed = true;
     }
@@ -535,7 +525,6 @@ void setupShadowMap(unsigned int& depthMapFBO, unsigned int& depthMap)
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-// Helper to resize image data (Nearest Neighbor)
 unsigned char* resizeImage(unsigned char* src, int w, int h, int channels, int newW, int newH) {
     unsigned char* dst = (unsigned char*)malloc(newW * newH * channels);
     for (int y = 0; y < newH; y++) {
@@ -554,8 +543,7 @@ unsigned char* resizeImage(unsigned char* src, int w, int h, int channels, int n
     return dst;
 }
 
-// Loads a cubemap texture from 6 individual texture faces
-// Order:
+
 // +X (right)
 // -X (left)
 // +Y (top)
@@ -569,7 +557,7 @@ unsigned int loadCubemap(std::vector<std::string> faces)
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 
     int width, height, nrChannels;
-    int targetSize = 512; // Force all faces to this size
+    int targetSize = 512; 
 
     for (unsigned int i = 0; i < faces.size(); i++)
     {
@@ -580,18 +568,16 @@ unsigned int loadCubemap(std::vector<std::string> faces)
             if (nrChannels == 4) format = GL_RGBA;
 
             if (width != targetSize || height != targetSize) {
-                // Resize needed
                 unsigned char* newData = resizeImage(data, width, height, nrChannels, targetSize, targetSize);
-                stbi_image_free(data); // Free original
-                data = newData;        // Point to new buffer
+                stbi_image_free(data); 
+                data = newData;        
                 
                 glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, format, targetSize, targetSize, 0, format, GL_UNSIGNED_BYTE, data);
-                free(data); // Free manually allocated buffer
+                free(data); 
                 std::cout << "Loaded face[" << i << "]: " << faces[i] << " (RESIZED " << width << "x" << height << " -> " << targetSize << "x" << targetSize << ")" << std::endl;
             } else {
-                // No resize needed
                 glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-                stbi_image_free(data); // Free stbi buffer
+                stbi_image_free(data); 
                 std::cout << "Loaded face[" << i << "]: " << faces[i] << " (" << width << "x" << height << ")" << std::endl;
             }
         }

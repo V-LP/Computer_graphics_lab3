@@ -133,9 +133,8 @@ private:
         std::vector<Texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular", scene);
         textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
 
-        // Load normal maps (try both common types for compatibility)
         std::vector<Texture> normalMaps = loadMaterialTextures(material, aiTextureType_NORMALS, "texture_normal", scene);
-        // Fallback to HEIGHT if NORMALS is not available in the model
+        
         if (normalMaps.empty()) {
             std::vector<Texture> heightNormalMaps = loadMaterialTextures(material, aiTextureType_HEIGHT, "texture_normal", scene);
             normalMaps.insert(normalMaps.end(), heightNormalMaps.begin(), heightNormalMaps.end());
@@ -144,10 +143,8 @@ private:
 
         std::vector<Texture> heightMaps = loadMaterialTextures(material, aiTextureType_AMBIENT, "texture_height", scene);
 
-        // Some formats (glTF / PBR) store the base color in BASE_COLOR or in EMISSIVE for special cases
         std::vector<Texture> baseColorMaps = loadMaterialTextures(material, aiTextureType_BASE_COLOR, "texture_diffuse", scene);
         textures.insert(textures.end(), baseColorMaps.begin(), baseColorMaps.end());
-        // Also try EMISSIVE as diffuse fallback in case the skybox material uses emissive maps
         std::vector<Texture> emissiveMaps = loadMaterialTextures(material, aiTextureType_EMISSIVE, "texture_diffuse", scene);
         textures.insert(textures.end(), emissiveMaps.begin(), emissiveMaps.end());
         textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
@@ -172,7 +169,6 @@ private:
             if (!skip) {
                 Texture texture;
                 
-                // Check for embedded texture
                 const aiTexture* embeddedTex = scene->GetEmbeddedTexture(str.C_Str());
                 if (embeddedTex) {
                     texture.id = TextureFromEmbedded(embeddedTex);
@@ -197,11 +193,9 @@ private:
         unsigned char* data = nullptr;
 
         if (texture->mHeight == 0) {
-            // Compressed texture
             data = stbi_load_from_memory(reinterpret_cast<unsigned char*>(texture->pcData),
                 texture->mWidth, &width, &height, &nrComponents, 0);
         } else {
-            // Raw texture
             width = texture->mWidth;
             height = texture->mHeight;
             nrComponents = 4;

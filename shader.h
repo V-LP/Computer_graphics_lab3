@@ -54,19 +54,19 @@ public:
 
         unsigned int vertex, fragment;
         
-        // Vertex Shader
+        //vertex Shader
         vertex = glCreateShader(GL_VERTEX_SHADER);
         glShaderSource(vertex, 1, &vShaderCode, NULL);
         glCompileShader(vertex);
         checkCompileErrors(vertex, "VERTEX");
 
-        // Fragment Shader
+        //fragment Shader
         fragment = glCreateShader(GL_FRAGMENT_SHADER);
         glShaderSource(fragment, 1, &fShaderCode, NULL);
         glCompileShader(fragment);
         checkCompileErrors(fragment, "FRAGMENT");
 
-        // Geometry Shader
+        //geometry Shader
         unsigned int geometry;
         if (geometryPath != nullptr) {
             const char* gShaderCode = geometryCode.c_str();
@@ -76,7 +76,7 @@ public:
             checkCompileErrors(geometry, "GEOMETRY");
         }
 
-        // Shader Program
+        //shader program
         ID = glCreateProgram();
         glAttachShader(ID, vertex);
         glAttachShader(ID, fragment);
